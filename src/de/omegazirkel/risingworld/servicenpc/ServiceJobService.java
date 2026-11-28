@@ -1,15 +1,20 @@
 package de.omegazirkel.risingworld.servicenpc;
 
 import java.sql.SQLException;
+import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.Random;
 
 import de.omegazirkel.risingworld.ServiceNpcPlugin;
 import de.omegazirkel.risingworld.tools.I18n;
+import de.omegazirkel.risingworld.tools.bridge.AuditEvent;
+import de.omegazirkel.risingworld.tools.bridge.EventMessage;
 import de.omegazirkel.risingworld.tools.bridge.MailBridge;
 import de.omegazirkel.risingworld.tools.bridge.WalletBridge;
 import de.omegazirkel.risingworld.template.PluginSettings;
+import net.risingworld.api.Server;
 import net.risingworld.api.objects.Player;
 
 /** Owns the Restorer custody/payment/delivery transaction. */
@@ -152,8 +157,23 @@ public final class ServiceJobService {
                 PLUGIN_NAME, job.playerDbId(), job.playerName(), texts.get("tc.service.mail." + prefix + ".subject", job.language()),
                 body, "service-npc-delivery-" + job.id(), List.of(new MailBridge.PluginAttachment(
                         job.itemName(), job.itemVariant(), 1, durability, job.itemStatus(), modifier, job.itemColor()))));
-        if (result.success()) repository.updateJobStatus(job.id(), "COMPLETED");
-        else ServiceNpcPlugin.logger().warn("Restorer delivery pending for " + job.id() + ": " + result.code());
+        if (result.success()) {
+            if (repository.completeOpenJob(job.id())) reportCompletion(job);
+        } else {
+            ServiceNpcPlugin.logger().warn("Service delivery pending for " + job.id() + ": " + result.code());
+        }
+    }
+
+    private void reportCompletion(ServiceJob job) {
+        String code = job.type() == ServiceType.RESTORER
+                ? PluginSettings.RESTORATION_COMPLETED : PluginSettings.AUGMENTATION_COMPLETED;
+        settings.eventLogs.publish(code, () -> {
+            Player online = Server.getPlayerByDbID(job.playerDbId());
+            String name = online == null ? job.playerName() : online.getName();
+            return new AuditEvent(job.playerDbId(), name,
+                    EventMessage.localized(texts, "tc.service.event." + code, Map.of()),
+                    Instant.now(), code, "oz-service-npc", "service");
+        });
     }
 
     private static int maxDurability(String itemName) {

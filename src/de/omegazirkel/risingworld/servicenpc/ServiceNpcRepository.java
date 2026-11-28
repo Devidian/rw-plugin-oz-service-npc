@@ -108,6 +108,13 @@ public final class ServiceNpcRepository {
         }
     }
     public void updateJobStatus(String id,String status) throws SQLException { try(PreparedStatement s=db.prepareStatement("UPDATE service_jobs SET status=? WHERE id=?")){s.setString(1,status);s.setString(2,id);s.executeUpdate();} }
+    boolean completeOpenJob(String id) throws SQLException {
+        try (PreparedStatement statement = db.prepareStatement(
+                "UPDATE service_jobs SET status='COMPLETED' WHERE id=? AND status='OPEN'")) {
+            statement.setString(1, id);
+            return statement.executeUpdate() == 1;
+        }
+    }
     public void deleteJob(String id) throws SQLException { try(PreparedStatement s=db.prepareStatement("DELETE FROM service_jobs WHERE id=?")){s.setString(1,id);s.executeUpdate();} }
     public List<ServiceJob> dueJobs(long now) throws SQLException { try(PreparedStatement s=db.prepareStatement("SELECT * FROM service_jobs WHERE status='OPEN' AND completed_at<=? ORDER BY completed_at,id")){s.setLong(1,now);try(ResultSet r=s.executeQuery()){List<ServiceJob> jobs=new ArrayList<>();while(r.next())jobs.add(readJob(r));return jobs;}} }
     public List<ServiceJob> jobsForPlayer(long npcId,int playerDbId) throws SQLException { try(PreparedStatement s=db.prepareStatement("SELECT * FROM service_jobs WHERE npc_id=? AND player_db_id=? ORDER BY CASE WHEN status IN ('PREPARING','OPEN') THEN 0 ELSE 1 END, CASE WHEN status IN ('PREPARING','OPEN') THEN completed_at END ASC, accepted_at DESC LIMIT 30")){s.setLong(1,npcId);s.setInt(2,playerDbId);return readJobs(s);} }

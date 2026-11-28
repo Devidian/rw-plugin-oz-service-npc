@@ -4,6 +4,11 @@
 
 ## Unreleased
 
+## [0.6.0] - 2026-11-28 | OZ Events integration
+
+- Confirmed restoration and augmentation completions can be recorded in OZ Events. Each event type has a separate administrator control, enabled by default.
+- Requires OZ Tools 0.31.0 or later. OZ Events is optional.
+
 ## [0.5.2] - 2026-11-27 | OZ Service NPC item custody and reload
 
 - Augmenter intake records which items were removed and which payment effects succeeded. Jobs with uncertain custody or payment remain pending for review while confirmed items can be recovered through Mail.

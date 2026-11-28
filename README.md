@@ -6,7 +6,7 @@ Players can hide the Service NPC shortcut in the plugin settings. It remains vis
 
 Persistent Restorer and Augmenter NPC endpoints for Rising World. The plugin is a standalone adaptation of `rw-plugin-maven-template` and depends at runtime on OZ Tools, OZ Wallet and OZ Mail.
 
-Admin settings expose `restorerDiscordChannelId` and `augmenterDiscordChannelId` with matching `restorerDiscordThreadTopic` and `augmenterDiscordThreadTopic` fields. A blank topic uses the plugin display name. These settings are reserved for Service NPC notifications; the current runtime does not send Discord messages from either service path.
+The **Event logs** admin group controls restoration and augmentation completion reports separately. Both switches default to on, including in existing worlds. A report is sent through OZ Tools to the optional OZ Events provider after confirmed Mail delivery and the persisted job completion. Former Discord channel and thread settings are ignored.
 
 The Augmenter displays modifier and required material names in the player's game language.
 

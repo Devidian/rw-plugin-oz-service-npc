@@ -17,3 +17,4 @@ Own service jobs and NPC state. Wallet owns money and Mail owns delivered attach
 
 - `rw-plugin-oz-wallet/ledger` — service payment and system accounts. [Integration source](../../src/de/omegazirkel/risingworld/servicenpc/ServiceJobService.java)
 - `rw-plugin-oz-mail/delivery` — job attachment delivery through Tools MailBridge. [Integration source](../../src/de/omegazirkel/risingworld/servicenpc/ServiceJobService.java)
+- `rw-plugin-oz-tools/shared-api` — optional event reports after a confirmed delivery and persisted job completion. [Call site](../../src/de/omegazirkel/risingworld/servicenpc/ServiceJobService.java)

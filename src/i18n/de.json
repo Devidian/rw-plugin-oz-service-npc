@@ -26,8 +26,7 @@
       "title": "Plugin Einstellungen für PH_PLUGIN_NAME"
     },
     "setting": {
-      "restorerdiscordthreadtopic": {"label": "Restaurator-Thread", "desc": "Leer verwendet den Plugin-Namen. Gleicher Kanal und Thread-Titel nutzen denselben Thread."},
-      "augmenterdiscordthreadtopic": {"label": "Meisterhandwerker-Thread", "desc": "Leer verwendet den Plugin-Namen. Gleicher Kanal und Thread-Titel nutzen denselben Thread."},
+      "eventlogs": {"label": "Ereignisprotokolle", "desc": "Wähle, welche abgeschlossenen Aufträge Service NPC an OZ Events meldet.", "restoration.completed": {"label": "Restaurierung abgeschlossen"}, "augmentation.completed": {"label": "Verbesserung abgeschlossen"}},
       "enablewelcomemessage": {
         "desc": "Wenn aktiv, sendet dieses Plugin eine Willkommensnachricht, wenn ein Spieler beitritt.",
         "label": "Willkommensnachricht"
@@ -63,12 +62,10 @@
       "restorer": {"label":"Restaurator","desc":"Reparaturkosten und Dauer."},
       "restorerhoursatonedurability": {"label":"Stunden bei 1 Haltbarkeit","desc":"Volle Reparaturdauer, wenn ein Gegenstand noch 1 Haltbarkeit besitzt."},
       "restorermaterialcostpercent": {"label":"Materialkosten in Prozent","desc":"Materialanteil bezogen auf die fehlende Haltbarkeit."},
-      "restorerservicefee": {"label":"Servicegebühr","desc":"Pauschale Wallet-Gebühr je Reparatur."},
-      "notifications": {"label":"Benachrichtigungen","desc":"Optionale Service-Benachrichtigungskanäle."},
-      "restorerdiscordchannelid": {"label":"Restaurator-Discord-Kanal","desc":"Optionale Kanal-ID für Restaurator-Benachrichtigungen."},
-      "augmenterdiscordchannelid": {"label":"Handwerker-Discord-Kanal","desc":"Optionale Kanal-ID für Handwerker-Benachrichtigungen."}
+      "restorerservicefee": {"label":"Servicegebühr","desc":"Pauschale Wallet-Gebühr je Reparatur."}
     },
     "service": {
+      "event": {"restoration": {"completed": "Der Restaurierungsauftrag wurde abgeschlossen und per Post zugestellt."}, "augmentation": {"completed": "Der Verbesserungsauftrag wurde abgeschlossen und per Post zugestellt."}},
       "admin": {"required":"Administratorrechte erforderlich.","notfound":"Service-NPC nicht gefunden.","invalid":"Ungültige Service-NPC-Aktion.","moved":"Position des Service-NPC aktualisiert.","renamed":"Service-NPC umbenannt.","jobs":{"open":"Der NPC hat noch offene Aufträge und kann nicht aufgelöst werden."},"settlement":{"failed":"Das NPC-Konto konnte nicht abgerechnet werden; es wurden keine Daten entfernt."},"dissolved":"Service-NPC PH_NAME aufgelöst."},
       "create": {"failed":"Service-NPC konnte nicht erstellt werden.","success":"Service-NPC PH_NAME erstellt."},
       "wallet": {"unavailable":"OZ Wallet-Systemkonten werden für Service-NPC benötigt."},

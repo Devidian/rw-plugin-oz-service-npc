@@ -2,8 +2,16 @@
   "restorerHoursAtOneDurability": 6,
   "restorerMaterialCostPercent": 25,
   "restorerServiceFee": 5,
-  "restorerDiscordChannelId": "",
-  "restorerDiscordThreadTopic": "",
-  "augmenterDiscordChannelId": "",
-  "augmenterDiscordThreadTopic": ""
+  "eventLogs": {
+    "restoration": {
+      "completed": {
+        "enabled": true
+      }
+    },
+    "augmentation": {
+      "completed": {
+        "enabled": true
+      }
+    }
+  }
 }

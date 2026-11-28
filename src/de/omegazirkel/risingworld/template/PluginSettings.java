@@ -1,21 +1,25 @@
 package de.omegazirkel.risingworld.template;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 
 import de.omegazirkel.risingworld.tools.OZLogger;
 import de.omegazirkel.risingworld.tools.settings.AdminSettingsEntry;
 import de.omegazirkel.risingworld.tools.settings.AdminSettingsType;
+import de.omegazirkel.risingworld.tools.settings.EventLogSettings;
 import de.omegazirkel.risingworld.tools.settings.JsonSettingsFile;
 import de.omegazirkel.risingworld.tools.settings.SettingsFileEditor;
 import net.risingworld.api.World;
 import net.risingworld.api.Plugin;
 
 public class PluginSettings {
+	public static final String RESTORATION_COMPLETED = "restoration.completed";
+	public static final String AUGMENTATION_COMPLETED = "augmentation.completed";
+	public final EventLogSettings eventLogs = new EventLogSettings(RESTORATION_COMPLETED, AUGMENTATION_COMPLETED);
+
 	private static PluginSettings instance = null;
 
 	private static Plugin plugin;
@@ -79,6 +83,7 @@ public class PluginSettings {
 			logger().info("Sending welcome message on login is: " + String.valueOf(enableWelcomeMessage));
 			currentSettings = settings;
 			defaultSettings = defaults;
+			eventLogs.load(settings::get);
 
 		} catch (IOException ex) {
 			logger().error("IOException on initSettings: " + ex.getMessage());
@@ -90,20 +95,13 @@ public class PluginSettings {
 	}
 
 	public List<AdminSettingsEntry> adminSettingsEntries() {
-		return Arrays.asList(
+		var entries = new ArrayList<>(List.of(
 				AdminSettingsEntry.group("restorer", "tc.setting.restorer.label", "tc.setting.restorer.desc"),
 				entry("restorerHoursAtOneDurability", "tc.setting.restorerhoursatonedurability.label", "tc.setting.restorerhoursatonedurability.desc", AdminSettingsType.INTEGER, "6"),
 				entry("restorerMaterialCostPercent", "tc.setting.restorermaterialcostpercent.label", "tc.setting.restorermaterialcostpercent.desc", AdminSettingsType.INTEGER, "25"),
-				entry("restorerServiceFee", "tc.setting.restorerservicefee.label", "tc.setting.restorerservicefee.desc", AdminSettingsType.INTEGER, "5"),
-				AdminSettingsEntry.group("notifications", "tc.setting.notifications.label", "tc.setting.notifications.desc"),
-				entry("restorerDiscordChannelId", "tc.setting.restorerdiscordchannelid.label", "tc.setting.restorerdiscordchannelid.desc", AdminSettingsType.STRING, ""),
-				entry("restorerDiscordThreadTopic", "tc.setting.restorerdiscordthreadtopic.label", "tc.setting.restorerdiscordthreadtopic.desc", AdminSettingsType.STRING, ""),
-				entry("augmenterDiscordChannelId", "tc.setting.augmenterdiscordchannelid.label", "tc.setting.augmenterdiscordchannelid.desc", AdminSettingsType.STRING, ""),
-				entry("augmenterDiscordThreadTopic", "tc.setting.augmenterdiscordthreadtopic.label", "tc.setting.augmenterdiscordthreadtopic.desc", AdminSettingsType.STRING, ""));
-	}
-
-	private AdminSettingsEntry entry(String key, String label, String description, AdminSettingsType type) {
-		return entry(key, label, description, type, "");
+				entry("restorerServiceFee", "tc.setting.restorerservicefee.label", "tc.setting.restorerservicefee.desc", AdminSettingsType.INTEGER, "5")));
+		entries.addAll(eventLogs.entries(settingsFile));
+		return entries;
 	}
 
 	private AdminSettingsEntry entry(String key, String label, String description, AdminSettingsType type, String fallbackDefault) {

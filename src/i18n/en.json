@@ -26,8 +26,7 @@
       "title": "Plugin Settings for PH_PLUGIN_NAME"
     },
     "setting": {
-      "restorerdiscordthreadtopic": {"label": "Restorer thread", "desc": "Blank uses the plugin display name. The same channel and thread name reuse one thread."},
-      "augmenterdiscordthreadtopic": {"label": "Augmenter thread", "desc": "Blank uses the plugin display name. The same channel and thread name reuse one thread."},
+      "eventlogs": {"label": "Event logs", "desc": "Choose which completed jobs Service NPC reports to OZ Events.", "restoration.completed": {"label": "Restoration completed"}, "augmentation.completed": {"label": "Augmentation completed"}},
       "enablewelcomemessage": {
         "desc": "If true, this plugin sends a welcome message when a player joins.",
         "label": "Welcome message"
@@ -63,12 +62,10 @@
       "restorer": {"label":"Restorer","desc":"Repair cost and duration."},
       "restorerhoursatonedurability": {"label":"Hours at 1 durability","desc":"Full repair duration when an item has 1 durability remaining."},
       "restorermaterialcostpercent": {"label":"Material cost percent","desc":"Material contribution as a percentage of missing durability."},
-      "restorerservicefee": {"label":"Service fee","desc":"Flat Wallet fee per repair."},
-      "notifications": {"label":"Notifications","desc":"Optional service notification channels."},
-      "restorerdiscordchannelid": {"label":"Restorer Discord channel","desc":"Optional channel ID for restorer notifications."},
-      "augmenterdiscordchannelid": {"label":"Augmenter Discord channel","desc":"Optional channel ID for augmenter notifications."}
+      "restorerservicefee": {"label":"Service fee","desc":"Flat Wallet fee per repair."}
     },
     "service": {
+      "event": {"restoration": {"completed": "The restoration job was completed and delivered by mail."}, "augmentation": {"completed": "The augmentation job was completed and delivered by mail."}},
       "admin": {"required":"Administrator permission required.","notfound":"Service NPC not found.","invalid":"Invalid service NPC action.","moved":"Service NPC position updated.","renamed":"Service NPC renamed.","jobs":{"open":"The NPC has unfinished orders and cannot be dissolved."},"settlement":{"failed":"The NPC account could not be settled; no data was removed."},"dissolved":"Service NPC PH_NAME dissolved."},
       "create": {"failed":"Service NPC could not be created.","success":"Service NPC PH_NAME created."},
       "wallet": {"unavailable":"OZ Wallet system accounts are required for Service NPC."},

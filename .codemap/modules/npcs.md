@@ -16,4 +16,4 @@ Manage service NPCs, faction access, configuration and interaction.
 
 ## Dependencies
 
-- `rw-plugin-oz-player-factions/factions` — optional faction membership and permissions via Tools FactionBridge. [Integration source](../../src/de/omegazirkel/risingworld/servicenpc/ServiceNpcManager.java)
+- `rw-plugin-oz-player-factions/factions` — optional faction membership and permissions via Tools FactionBridge. The service dialog resolves the current faction name through the Player Factions facade. [Integration source](../../src/de/omegazirkel/risingworld/servicenpc/ServiceNpcManager.java)

@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+## [0.6.1] - 2026-11-29 | Faction affiliation in service dialogs
+
+- Show the current faction name in the service dialog of faction-owned craftsmen.
+
 ## [0.6.0] - 2026-11-28 | OZ Events integration
 
 - Confirmed restoration and augmentation completions can be recorded in OZ Events. Each event type has a separate administrator control, enabled by default.

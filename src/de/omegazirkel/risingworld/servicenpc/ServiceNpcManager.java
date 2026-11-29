@@ -9,6 +9,7 @@ import de.omegazirkel.risingworld.ServiceNpcPlugin;
 import de.omegazirkel.risingworld.tools.I18n;
 import de.omegazirkel.risingworld.tools.bridge.WalletBridge;
 import de.omegazirkel.risingworld.tools.bridge.FactionBridge;
+import net.risingworld.api.Plugin;
 import net.risingworld.api.World;
 import net.risingworld.api.definitions.Clothing.ClothingDefinition;
 import net.risingworld.api.definitions.Definitions;
@@ -126,6 +127,19 @@ public final class ServiceNpcManager {
     }
     public List<ServiceNpc> endpoints() { try { return repository.all(); } catch(SQLException ex) { ServiceNpcPlugin.logger().error("Cannot list service NPCs: "+ex.getMessage()); return List.of(); } }
     public int countForFaction(int factionId) { try { return factionId <= 0 ? 0 : repository.countForFaction(factionId); } catch(SQLException ex) { ServiceNpcPlugin.logger().error("Cannot count faction service NPCs: "+ex.getMessage()); return Integer.MAX_VALUE; } }
+    String factionName(ServiceNpc endpoint) {
+        if (endpoint.factionId() <= 0) return null;
+        Plugin provider = plugin.getPluginByName("OZ - Factions");
+        if (provider == null) return null;
+        try {
+            Object name = provider.getClass().getMethod("getFactionName", int.class)
+                    .invoke(provider, endpoint.factionId());
+            return name instanceof String value && !value.isBlank() ? value : null;
+        } catch (ReflectiveOperationException ex) {
+            return null;
+        }
+    }
+
     public boolean canManage(Player player, ServiceNpc endpoint) { return player != null && endpoint != null && (player.isAdmin()
             || endpoint.factionId() > 0 && factions.canManageServiceNpc(player.getDbID())
             && Integer.valueOf(endpoint.factionId()).equals(factions.factionIdForPlayer(player.getDbID()))); }

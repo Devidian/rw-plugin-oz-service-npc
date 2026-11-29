@@ -52,7 +52,12 @@ public final class ServiceNpcOverlay extends BasePluginOverlayWithTabs {
     public void open() { uiPlayer.setAttribute("oz.service-npc.overlay", this); uiPlayer.addUIElement(this, UITarget.Modal); }
     @Override protected I18n t() { return texts; }
     @Override protected String titleText() { return endpoint.name(); }
-    @Override protected String descriptionText() { return t().get("tc.service.ui.identity." + endpoint.type().key(), uiPlayer); }
+    @Override protected String descriptionText() {
+        String role = t().get("tc.service.ui.identity." + endpoint.type().key(), uiPlayer);
+        String faction = manager.factionName(endpoint);
+        return faction == null ? role : t().get("tc.service.ui.identity.faction", uiPlayer)
+                .replace("PH_ROLE", role).replace("PH_FACTION", faction);
+    }
     @Override protected void setupTabs() {
         setupTabContainer();
         addTab(t().get("tc.service.ui.tab.service", uiPlayer), 180, tab == ServiceTab.SERVICE, () -> select(ServiceTab.SERVICE));

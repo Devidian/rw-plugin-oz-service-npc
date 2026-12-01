@@ -4,6 +4,11 @@
 
 ## Unreleased
 
+## [0.6.2] - 2026-12-01 | Rising World 0.9.4 compatibility
+
+- Update compatibility for Rising World 0.9.4.
+
+
 ## [0.6.1] - 2026-11-29 | Faction affiliation in service dialogs
 
 - Show the current faction name in the service dialog of faction-owned craftsmen.

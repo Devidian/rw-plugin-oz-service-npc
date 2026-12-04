@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+## [0.6.3] - 2026-12-04 | Localized action tooltips
+
+- Add German and English tooltips for Service NPC management actions.
+
 ## [0.6.2] - 2026-12-01 | Rising World 0.9.4 compatibility
 
 - Update compatibility for Rising World 0.9.4.

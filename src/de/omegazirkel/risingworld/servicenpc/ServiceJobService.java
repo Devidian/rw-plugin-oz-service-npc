@@ -13,7 +13,6 @@ import de.omegazirkel.risingworld.tools.bridge.AuditEvent;
 import de.omegazirkel.risingworld.tools.bridge.EventMessage;
 import de.omegazirkel.risingworld.tools.bridge.MailBridge;
 import de.omegazirkel.risingworld.tools.bridge.WalletBridge;
-import de.omegazirkel.risingworld.template.PluginSettings;
 import net.risingworld.api.Server;
 import net.risingworld.api.objects.Player;
 

@@ -1,4 +1,4 @@
-package de.omegazirkel.risingworld.template;
+package de.omegazirkel.risingworld.servicenpc;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -25,7 +25,7 @@ public class PluginSettings {
 	private static Plugin plugin;
 
 	private static OZLogger logger() {
-		return OZLogger.getInstance(plugin == null ? "MavenTemplate" : plugin.getDescription("name"));
+		return OZLogger.getInstance(plugin == null ? "OZServiceNPC" : plugin.getDescription("name"));
 	}
 
 	// Settings

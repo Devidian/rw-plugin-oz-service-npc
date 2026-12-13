@@ -1,0 +1,1 @@
+- Isolate Service NPC settings and remove unused scaffold classes that conflicted with MavenTemplate in the shared plugin loader.

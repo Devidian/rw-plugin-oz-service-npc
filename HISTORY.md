@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+## [0.6.4] - 2026-12-13 | Plugin compatibility
+
+- Prevent class collisions with the Maven template and keep Service NPC settings in their own package.
+
 ## [0.6.3] - 2026-12-04 | Localized action tooltips
 
 - Add German and English tooltips for Service NPC management actions.

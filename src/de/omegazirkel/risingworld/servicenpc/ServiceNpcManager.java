@@ -18,7 +18,7 @@ import net.risingworld.api.objects.Npc;
 import net.risingworld.api.objects.Player;
 import net.risingworld.api.objects.Skin;
 import net.risingworld.api.utils.Quaternion;
-import net.risingworld.api.utils.Vector3f;
+import net.risingworld.api.utils.Vector3d;
 
 /** NPC lifecycle, account ownership and interaction boundary. Item workflow remains in service-specific handlers. */
 public final class ServiceNpcManager {
@@ -43,7 +43,7 @@ public final class ServiceNpcManager {
             if (npc == null || npc.isDead()) {
                 var definition = Definitions.getNpcDefinition("dummy");
                 if (definition == null) { ServiceNpcPlugin.logger().warn("Service NPC dummy definition is unavailable."); continue; }
-                npc = World.spawnNpc(definition.id, endpoint.male() ? 0 : 1, new Vector3f(endpoint.x(), endpoint.y(), endpoint.z()), new Quaternion(endpoint.rx(), endpoint.ry(), endpoint.rz(), endpoint.rw()));
+                npc = World.spawnNpc(definition.id, endpoint.male() ? 0 : 1, new Vector3d(endpoint.x(), endpoint.y(), endpoint.z()), new Quaternion(endpoint.rx(), endpoint.ry(), endpoint.rz(), endpoint.rw()));
                 if (npc == null) { ServiceNpcPlugin.logger().warn("Could not rehydrate " + endpoint.name()); continue; }
                 ServiceNpc replacement = fromNpc(npc, endpoint.type(), endpoint.name(), endpoint.male(), endpoint.accountId(), endpoint.outfit(), endpoint.factionId());
                 repository.replaceId(endpoint.npcId(), replacement); endpoint = replacement;
@@ -71,7 +71,7 @@ public final class ServiceNpcManager {
         } else if (player == null || !player.isAdmin()) { message(player, "tc.service.admin.required"); return; }
         var definition = Definitions.getNpcDefinition("dummy");
         if (definition == null) { message(player, "tc.service.create.failed"); return; }
-        Npc npc = World.spawnNpc(definition.id, male ? 0 : 1, player.getPosition(), player.getRotation());
+        Npc npc = World.spawnNpc(definition.id, male ? 0 : 1, player.getPosition64(), player.getRotation());
         if (npc == null) { message(player, "tc.service.create.failed"); return; }
         String prefix = i18n.get("tc.service.ui.identity." + type.key(), player);
         String name = uniqueName(prefix, male);
@@ -83,14 +83,14 @@ public final class ServiceNpcManager {
         try { ServiceNpc endpoint = repository.find(id).orElse(null); if (endpoint == null) { message(player,"tc.service.admin.notfound"); return; }
             if (!canManage(player, endpoint)) { message(player,"tc.service.admin.required"); return; }
             Npc npc = World.getNpc(id); if (npc == null || npc.isDead()) { message(player,"tc.service.admin.notfound"); return; }
-            npc.setPosition(player.getPosition()); npc.setRotation(player.getRotation()); repository.save(fromNpc(npc, endpoint.type(), endpoint.name(), endpoint.male(), endpoint.accountId(), endpoint.outfit(), endpoint.factionId())); message(player,"tc.service.admin.moved");
+            npc.setPosition(player.getPosition64()); npc.setRotation(player.getRotation()); repository.save(fromNpc(npc, endpoint.type(), endpoint.name(), endpoint.male(), endpoint.accountId(), endpoint.outfit(), endpoint.factionId())); message(player,"tc.service.admin.moved");
         } catch (SQLException ex) { ServiceNpcPlugin.logger().error("Cannot move service NPC: " + ex.getMessage()); }
     }
     public void teleport(Player player, long id) {
         try {
             ServiceNpc endpoint = repository.find(id).orElse(null);
             if (!canManage(player, endpoint)) { message(player,"tc.service.admin.required"); return; }
-            player.setPosition(new Vector3f(endpoint.x() + 2f, endpoint.y(), endpoint.z()));
+            player.setPosition(new Vector3d(endpoint.x() + 2.0, endpoint.y(), endpoint.z()));
         } catch (SQLException ex) { ServiceNpcPlugin.logger().error("Cannot teleport to service NPC: " + ex.getMessage()); }
     }
     public void rename(Player player, long id, String name) {
@@ -149,7 +149,7 @@ public final class ServiceNpcManager {
             ? wallet.systemAccount(endpoint.accountId()).success()
             : wallet.createSystemAccount(endpoint.accountId(),"SERVICE_NPC",endpoint.name(),PLUGIN_NAME).success()); }
     private boolean settleAndArchive(ServiceNpc endpoint) { WalletBridge wallet=new WalletBridge(plugin); if(!wallet.isAvailable()||!wallet.hasSystemAccountApi())return false; var account=wallet.systemAccount(endpoint.accountId()); if(!account.success())return "ACCOUNT_NOT_FOUND".equals(account.errorCode()); String world=wallet.worldSystemAccountId(); if(world.isBlank())return false; for(var balance:wallet.systemAccountBalances(endpoint.accountId())) { if(balance.balance()<0)return false; if(balance.balance()>0&&!wallet.transferSystemToSystemIdempotent(endpoint.accountId(),world,balance.balance(),"Dissolved service NPC",balance.currencyIdentifier(),PLUGIN_NAME,"service-npc-dissolve-"+endpoint.npcId()+"-"+balance.currencyIdentifier()).success())return false; } return wallet.archiveSystemAccount(endpoint.accountId(),PLUGIN_NAME).success(); }
-    private ServiceNpc fromNpc(Npc npc, ServiceType type, String name, boolean male, String account, String outfit, int factionId) { Vector3f p=npc.getPosition(); Quaternion r=npc.getRotation(); return new ServiceNpc(npc.getGlobalID(),type,name,male,p.x,p.y,p.z,r.x,r.y,r.z,r.w,account,outfit,factionId); }
+    private ServiceNpc fromNpc(Npc npc, ServiceType type, String name, boolean male, String account, String outfit, int factionId) { Vector3d p=npc.getPosition64(); Quaternion r=npc.getRotation(); return new ServiceNpc(npc.getGlobalID(),type,name,male,p.x,p.y,p.z,r.x,r.y,r.z,r.w,account,outfit,factionId); }
     private String uniqueName(String prefix, boolean male) { try { java.util.Set<String> used=repository.all().stream().map(ServiceNpc::name).collect(java.util.stream.Collectors.toSet()); for(int attempt=0;attempt<20;attempt++){String candidate=prefix+" "+names.random(male,random);if(!used.contains(candidate))return candidate;} }catch(SQLException ignored){} return prefix+" "+names.random(male,random)+" "+Integer.toUnsignedString(random.nextInt(),36); }
     private void initialize(Npc npc, ServiceNpc endpoint) {
         plugin.executeDelayed(.1f, () -> configure(npc, endpoint));

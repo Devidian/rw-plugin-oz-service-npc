@@ -4,6 +4,12 @@
 
 ## Unreleased
 
+## [0.7.0] - 2026-12-18
+
+- Service NPC positions retain greater precision far from the world origin, including after restarts and when teleporting to an NPC.
+- ServiceNpc coordinate accessors now return double. Rebuild direct Java consumers. Existing SQLite REAL columns are retained.
+- Requires Rising World 0.9.4.5 and OZ Tools 0.37.0.
+
 ## [0.6.4] - 2026-12-13 | Plugin compatibility
 
 - Prevent class collisions with the Maven template and keep Service NPC settings in their own package.

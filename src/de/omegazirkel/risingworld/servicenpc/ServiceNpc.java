@@ -1,8 +1,8 @@
 package de.omegazirkel.risingworld.servicenpc;
 
-public record ServiceNpc(long npcId, ServiceType type, String name, boolean male, float x, float y, float z,
+public record ServiceNpc(long npcId, ServiceType type, String name, boolean male, double x, double y, double z,
         float rx, float ry, float rz, float rw, String accountId, String outfit, int factionId) {
-    public ServiceNpc(long npcId, ServiceType type, String name, boolean male, float x, float y, float z,
+    public ServiceNpc(long npcId, ServiceType type, String name, boolean male, double x, double y, double z,
             float rx, float ry, float rz, float rw, String accountId, String outfit) {
         this(npcId, type, name, male, x, y, z, rx, ry, rz, rw, accountId, outfit, 0);
     }

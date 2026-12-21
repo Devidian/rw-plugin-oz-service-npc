@@ -104,3 +104,7 @@ Service NPC settings now offer random catalog clothing and a copy of the player'
 ## Maintenance
 
 Augmenter intake journals per-slot custody, payment and refund progress. Ambiguous jobs require operator review before delivery.
+
+## Optional OZ Map integration
+
+Enable Service NPCs (service-npc:services) to locate Restorers and Augmenters. The layer includes unexplored terrain unless the map administrator restricts it. Hover for name, role and owner. Only viewers who can manage the NPC see the available Wallet balance in the default currency. Faction NPCs share their faction account. Services still require visiting the NPC.

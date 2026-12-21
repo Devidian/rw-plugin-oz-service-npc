@@ -1,5 +1,6 @@
 # PLANS.md
 
+- [x] [Optional Service NPC layer for OZ Map](docs/archive/2026-12-21-map-services.md). Accepted on Development.
 - [ ] Validate the next-300926 change on Development with a controlled player check.
 - [ ] Wire the existing Service NPC Discord channel and thread settings to a defined notification event when that event is specified.
 

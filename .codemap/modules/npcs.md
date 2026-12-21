@@ -11,7 +11,7 @@ Manage service NPCs, faction access, configuration and interaction.
 - [`ServiceNpcRuntime`](../../src/de/omegazirkel/risingworld/servicenpc/ServiceNpcRuntime.java) — lifecycle wiring.
 - [`ServiceNpcEventHandler`](../../src/de/omegazirkel/risingworld/servicenpc/ServiceNpcEventHandler.java) — command and NPC event handling.
 - [`ServiceNpcOverlay`](../../src/de/omegazirkel/risingworld/servicenpc/ServiceNpcOverlay.java) — service UI.
-- No test directory was identified. Consult the repository validation instructions.
+- [ServiceNpcMapProvider](../../src/de/omegazirkel/risingworld/servicenpc/ServiceNpcMapProvider.java) supplies live markers via Tools MapLayers. [Tests](../../src-test/de/omegazirkel/risingworld/servicenpc/ServiceNpcMapProviderTest.java) cover role, account visibility and viewport bounds.
 - [Repository index](../README.md) and [settings defaults](../../src/settings.default.json).
 
 ## Dependencies

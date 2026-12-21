@@ -1,4 +1,8 @@
 {
+  "tc.service.map.layer": "Service-NPCs",
+  "tc.service.map.owner": "Besitzer",
+  "tc.service.map.balance": "Guthaben",
+  "tc.service.map.faction": "Fraktion",
   "tc": {
     "shortcut": {"visible": "Service-NPC-Shortcut in /ozt und Inventar anzeigen"},
     "cmd": {

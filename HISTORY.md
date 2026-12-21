@@ -3,6 +3,7 @@
 <https://www.conventionalcommits.org/en/v1.0.0/>
 
 ## Unreleased
+- Show Restorers and Augmenters on OZ Map with owner, role and management-only balances.
 
 ## [0.7.0] - 2026-12-18
 

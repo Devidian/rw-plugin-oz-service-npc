@@ -15,6 +15,7 @@ import de.omegazirkel.risingworld.tools.ui.PluginShortcutVisibility;
 
 /** Composes template-provided runtime facilities with the Service NPC domain. */
 public final class ServiceNpcRuntime {
+    private AutoCloseable mapLayers;
     private final List<Runnable> uiRegistrations = new ArrayList<>();
     private de.omegazirkel.risingworld.tools.privacy.PlayerErasureService.Registration erasureRegistration;
     private final ServiceNpcPlugin plugin; private Connection db; private NameCatalog names; private OutfitCatalog outfits; private AugmentationCatalog augmentation; private ServiceNpcManager manager; private ServiceNpcEventHandler events; private ServiceJobService jobs; private PluginSettings settings;
@@ -49,6 +50,12 @@ public final class ServiceNpcRuntime {
                     new PlayerPluginAdminSettings(name, version, settings::adminSettingsEntries, settings::initSettings)));
             plugin.executeDelayed(2f, manager::rehydrate);
             plugin.executeDelayed(5f, jobs::completeDueJobs);
+            try {
+                mapLayers = ServiceNpcMapProvider.register(plugin, manager, i18n);
+                ServiceNpcPlugin.logger().info("Registered service-npc:services map layer");
+            } catch (LinkageError | RuntimeException unavailable) {
+                ServiceNpcPlugin.logger().warn("Optional service map unavailable " + unavailable);
+            }
             ServiceNpcPlugin.logger().info("OZ Service NPC enabled.");
         } catch (SQLException ex) {
             throw new IllegalStateException("Cannot initialize Service NPC persistence", ex);
@@ -60,6 +67,11 @@ public final class ServiceNpcRuntime {
                 "service-npc", repository::playerErasureReady, request -> repository.erasePlayerData(request.playerDbId()));
     }
     public void disable() {
+        if (mapLayers != null) {
+            try { mapLayers.close(); }
+            catch (Exception | LinkageError failure) { ServiceNpcPlugin.logger().warn("Service map cleanup failed " + failure); }
+            mapLayers = null;
+        }
         uiRegistrations.forEach(Runnable::run);
         uiRegistrations.clear();
         if (erasureRegistration != null) erasureRegistration.close();

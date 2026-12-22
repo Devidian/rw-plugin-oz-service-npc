@@ -1,6 +1,6 @@
 # OZ Service NPC
 
-Requires Rising World 0.9.4.5 and OZ Tools 0.37.0. Service NPC positions retain greater precision far from the world origin, including after restarts and when teleporting to an NPC.
+Requires Rising World 0.9.4.5 and OZ Tools 0.42.0. Service NPC positions retain greater precision far from the world origin, including after restarts and when teleporting to an NPC.
 
 **Build baseline:** JDK 25 (`--release 25`) and the bundled Rising World PluginAPI 0.9.4.5 JAR.
 

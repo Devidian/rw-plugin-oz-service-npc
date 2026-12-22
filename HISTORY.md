@@ -2,8 +2,11 @@
 
 <https://www.conventionalcommits.org/en/v1.0.0/>
 
-## Unreleased
-- Show Restorers and Augmenters on OZ Map with owner, role and management-only balances.
+## [0.8.0] - 2026-12-22
+
+Find Restorers and Augmenters on OZ Map. Hover to see the owner and role. Viewing balances requires management rights.
+
+Requires Rising World 0.9.4.5 and OZ Tools 0.42.0 or later. OZ Map is optional.
 
 ## [0.7.0] - 2026-12-18
 

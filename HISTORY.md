@@ -2,6 +2,12 @@
 
 <https://www.conventionalcommits.org/en/v1.0.0/>
 
+## Unreleased
+
+## [0.9.0] - 2026-12-26
+
+- Add per-NPC currency selection and localized, flush order log headers.
+
 ## [0.8.0] - 2026-12-22
 
 Find Restorers and Augmenters on OZ Map. Hover to see the owner and role. Viewing balances requires management rights.

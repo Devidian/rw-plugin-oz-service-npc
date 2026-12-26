@@ -9,7 +9,7 @@ Own service jobs and NPC state. Wallet owns money and Mail owns delivered attach
 
 - [`PluginSettings`](../../src/de/omegazirkel/risingworld/servicenpc/PluginSettings.java) — world settings and event configuration.
 
-- [`ServiceJobService`](../../src/de/omegazirkel/risingworld/servicenpc/ServiceJobService.java) — job creation, payment and delivery.
+- [`ServiceJobService`](../../src/de/omegazirkel/risingworld/servicenpc/ServiceJobService.java) — job creation, payment and delivery. The service validates the quote currency against the current NPC assignment and stores the resolved code on the job.
 - [`ServiceNpcRepository`](../../src/de/omegazirkel/risingworld/servicenpc/ServiceNpcRepository.java) — NPC and job persistence.
 - [`ServiceInventoryTransfer`](../../src/de/omegazirkel/risingworld/servicenpc/ServiceInventoryTransfer.java) — inventory custody.
 - [Augmenter intake](../../src/de/omegazirkel/risingworld/servicenpc/AugmenterIntake.java) records payment, inventory and refund steps. [Intake tests](../../src-test/de/omegazirkel/risingworld/servicenpc/AugmenterIntakeTest.java) cover partial failure and review state.

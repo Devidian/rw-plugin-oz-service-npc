@@ -69,6 +69,8 @@
       "restorerservicefee": {"label":"Service fee","desc":"Flat Wallet fee per repair."}
     },
     "service": {
+      "table": {"item":"Item","price":"Price","status":"Status","time":"Time","action":"Action"},
+      "currency": {"default":"Default currency","change":"Change currency"},
       "event": {"restoration": {"completed": "The restoration job was completed and delivered by mail."}, "augmentation": {"completed": "The augmentation job was completed and delivered by mail."}},
       "admin": {"required":"Administrator permission required.","notfound":"Service NPC not found.","invalid":"Invalid service NPC action.","moved":"Service NPC position updated.","renamed":"Service NPC renamed.","jobs":{"open":"The NPC has unfinished orders and cannot be dissolved."},"settlement":{"failed":"The NPC account could not be settled; no data was removed."},"dissolved":"Service NPC PH_NAME dissolved."},
       "create": {"failed":"Service NPC could not be created.","success":"Service NPC PH_NAME created."},

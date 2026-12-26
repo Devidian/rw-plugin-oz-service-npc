@@ -45,7 +45,7 @@ public final class ServiceNpcManager {
                 if (definition == null) { ServiceNpcPlugin.logger().warn("Service NPC dummy definition is unavailable."); continue; }
                 npc = World.spawnNpc(definition.id, endpoint.male() ? 0 : 1, new Vector3d(endpoint.x(), endpoint.y(), endpoint.z()), new Quaternion(endpoint.rx(), endpoint.ry(), endpoint.rz(), endpoint.rw()));
                 if (npc == null) { ServiceNpcPlugin.logger().warn("Could not rehydrate " + endpoint.name()); continue; }
-                ServiceNpc replacement = fromNpc(npc, endpoint.type(), endpoint.name(), endpoint.male(), endpoint.accountId(), endpoint.outfit(), endpoint.factionId());
+                ServiceNpc replacement = fromNpc(npc, endpoint.type(), endpoint.name(), endpoint.male(), endpoint.accountId(), endpoint.outfit(), endpoint.factionId(), endpoint.currency());
                 repository.replaceId(endpoint.npcId(), replacement); endpoint = replacement;
             }
             initialize(npc, endpoint); ensureAccount(endpoint);
@@ -75,7 +75,7 @@ public final class ServiceNpcManager {
         if (npc == null) { message(player, "tc.service.create.failed"); return; }
         String prefix = i18n.get("tc.service.ui.identity." + type.key(), player);
         String name = uniqueName(prefix, male);
-        ServiceNpc endpoint = fromNpc(npc, type, name, male, accountId, "", factionId);
+        ServiceNpc endpoint = fromNpc(npc, type, name, male, accountId, "", factionId, "");
         try { repository.save(endpoint); initialize(npc, endpoint); if (!ensureAccount(endpoint)) { repository.delete(endpoint.npcId()); npc.delete(); message(player, "tc.service.wallet.unavailable"); return; } message(player, "tc.service.create.success", "PH_NAME", name); }
         catch (SQLException ex) { npc.delete(); ServiceNpcPlugin.logger().error("Cannot create service NPC: " + ex.getMessage()); message(player, "tc.service.create.failed"); }
     }
@@ -83,7 +83,7 @@ public final class ServiceNpcManager {
         try { ServiceNpc endpoint = repository.find(id).orElse(null); if (endpoint == null) { message(player,"tc.service.admin.notfound"); return; }
             if (!canManage(player, endpoint)) { message(player,"tc.service.admin.required"); return; }
             Npc npc = World.getNpc(id); if (npc == null || npc.isDead()) { message(player,"tc.service.admin.notfound"); return; }
-            npc.setPosition(player.getPosition64()); npc.setRotation(player.getRotation()); repository.save(fromNpc(npc, endpoint.type(), endpoint.name(), endpoint.male(), endpoint.accountId(), endpoint.outfit(), endpoint.factionId())); message(player,"tc.service.admin.moved");
+            npc.setPosition(player.getPosition64()); npc.setRotation(player.getRotation()); repository.save(fromNpc(npc, endpoint.type(), endpoint.name(), endpoint.male(), endpoint.accountId(), endpoint.outfit(), endpoint.factionId(), endpoint.currency())); message(player,"tc.service.admin.moved");
         } catch (SQLException ex) { ServiceNpcPlugin.logger().error("Cannot move service NPC: " + ex.getMessage()); }
     }
     public void teleport(Player player, long id) {
@@ -95,7 +95,7 @@ public final class ServiceNpcManager {
     }
     public void rename(Player player, long id, String name) {
         if (name == null || name.isBlank() || name.length() > 120) { message(player,"tc.service.admin.invalid"); return; }
-        try { ServiceNpc old=repository.find(id).orElse(null); if(old==null){message(player,"tc.service.admin.notfound");return;} if(!canManage(player,old)){message(player,"tc.service.admin.required");return;} ServiceNpc updated=new ServiceNpc(old.npcId(),old.type(),name.trim(),old.male(),old.x(),old.y(),old.z(),old.rx(),old.ry(),old.rz(),old.rw(),old.accountId(),old.outfit(),old.factionId()); repository.save(updated); Npc npc=World.getNpc(id); if(npc!=null&&!npc.isDead()) npc.setName(updated.name()); if(old.factionId()==0)new WalletBridge(plugin).updateSystemAccountDisplayName(updated.accountId(),updated.name(),PLUGIN_NAME); message(player,"tc.service.admin.renamed"); } catch(SQLException ex){ServiceNpcPlugin.logger().error("Cannot rename service NPC: "+ex.getMessage());}
+        try { ServiceNpc old=repository.find(id).orElse(null); if(old==null){message(player,"tc.service.admin.notfound");return;} if(!canManage(player,old)){message(player,"tc.service.admin.required");return;} ServiceNpc updated=new ServiceNpc(old.npcId(),old.type(),name.trim(),old.male(),old.x(),old.y(),old.z(),old.rx(),old.ry(),old.rz(),old.rw(),old.accountId(),old.outfit(),old.factionId(),old.currency()); repository.save(updated); Npc npc=World.getNpc(id); if(npc!=null&&!npc.isDead()) npc.setName(updated.name()); if(old.factionId()==0)new WalletBridge(plugin).updateSystemAccountDisplayName(updated.accountId(),updated.name(),PLUGIN_NAME); message(player,"tc.service.admin.renamed"); } catch(SQLException ex){ServiceNpcPlugin.logger().error("Cannot rename service NPC: "+ex.getMessage());}
     }
     public void randomOutfit(Player player, long id) {
         try {
@@ -114,7 +114,7 @@ public final class ServiceNpcManager {
         } catch (SQLException | RuntimeException ex) { ServiceNpcPlugin.logger().error("Cannot copy service NPC clothing: " + ex.getMessage()); }
     }
     private void saveOutfit(ServiceNpc old, String outfit) throws SQLException {
-        ServiceNpc updated = new ServiceNpc(old.npcId(),old.type(),old.name(),old.male(),old.x(),old.y(),old.z(),old.rx(),old.ry(),old.rz(),old.rw(),old.accountId(),outfit,old.factionId());
+        ServiceNpc updated = new ServiceNpc(old.npcId(),old.type(),old.name(),old.male(),old.x(),old.y(),old.z(),old.rx(),old.ry(),old.rz(),old.rw(),old.accountId(),outfit,old.factionId(),old.currency());
         repository.save(updated);
         Npc npc = World.getNpc(old.npcId());
         if (npc != null) applyClothing(npc, updated);
@@ -125,6 +125,26 @@ public final class ServiceNpcManager {
     public void interact(PlayerNpcInteractionEvent event) {
         try { ServiceNpc endpoint=repository.find(event.getNpc().getGlobalID()).orElse(null); if(endpoint==null)return; event.setCancelled(true); new ServiceNpcOverlay(plugin,event.getPlayer(),endpoint,this,i18n,jobs).open(); } catch(SQLException ex){ServiceNpcPlugin.logger().error("Cannot open service NPC: "+ex.getMessage());}
     }
+    ServiceNpc current(long id) {
+        try {
+            return repository.find(id).orElse(null);
+        } catch (SQLException ex) {
+            ServiceNpcPlugin.logger().error("Cannot load service NPC: " + ex.getMessage());
+            return null;
+        }
+    }
+
+    boolean setCurrency(Player player, long id, String code) {
+        if (player == null || !player.isAdmin() || code == null || new WalletBridge(plugin).resolveCurrency(code) == null)
+            return false;
+        try {
+            return repository.setCurrency(id, code);
+        } catch (SQLException ex) {
+            ServiceNpcPlugin.logger().error("Cannot update service NPC currency: " + ex.getMessage());
+            return false;
+        }
+    }
+
     public List<ServiceNpc> endpoints() { try { return repository.all(); } catch(SQLException ex) { ServiceNpcPlugin.logger().error("Cannot list service NPCs: "+ex.getMessage()); return List.of(); } }
     public int countForFaction(int factionId) { try { return factionId <= 0 ? 0 : repository.countForFaction(factionId); } catch(SQLException ex) { ServiceNpcPlugin.logger().error("Cannot count faction service NPCs: "+ex.getMessage()); return Integer.MAX_VALUE; } }
     String factionName(ServiceNpc endpoint) {
@@ -149,7 +169,7 @@ public final class ServiceNpcManager {
             ? wallet.systemAccount(endpoint.accountId()).success()
             : wallet.createSystemAccount(endpoint.accountId(),"SERVICE_NPC",endpoint.name(),PLUGIN_NAME).success()); }
     private boolean settleAndArchive(ServiceNpc endpoint) { WalletBridge wallet=new WalletBridge(plugin); if(!wallet.isAvailable()||!wallet.hasSystemAccountApi())return false; var account=wallet.systemAccount(endpoint.accountId()); if(!account.success())return "ACCOUNT_NOT_FOUND".equals(account.errorCode()); String world=wallet.worldSystemAccountId(); if(world.isBlank())return false; for(var balance:wallet.systemAccountBalances(endpoint.accountId())) { if(balance.balance()<0)return false; if(balance.balance()>0&&!wallet.transferSystemToSystemIdempotent(endpoint.accountId(),world,balance.balance(),"Dissolved service NPC",balance.currencyIdentifier(),PLUGIN_NAME,"service-npc-dissolve-"+endpoint.npcId()+"-"+balance.currencyIdentifier()).success())return false; } return wallet.archiveSystemAccount(endpoint.accountId(),PLUGIN_NAME).success(); }
-    private ServiceNpc fromNpc(Npc npc, ServiceType type, String name, boolean male, String account, String outfit, int factionId) { Vector3d p=npc.getPosition64(); Quaternion r=npc.getRotation(); return new ServiceNpc(npc.getGlobalID(),type,name,male,p.x,p.y,p.z,r.x,r.y,r.z,r.w,account,outfit,factionId); }
+    private ServiceNpc fromNpc(Npc npc, ServiceType type, String name, boolean male, String account, String outfit, int factionId, String currency) { Vector3d p=npc.getPosition64(); Quaternion r=npc.getRotation(); return new ServiceNpc(npc.getGlobalID(),type,name,male,p.x,p.y,p.z,r.x,r.y,r.z,r.w,account,outfit,factionId,currency); }
     private String uniqueName(String prefix, boolean male) { try { java.util.Set<String> used=repository.all().stream().map(ServiceNpc::name).collect(java.util.stream.Collectors.toSet()); for(int attempt=0;attempt<20;attempt++){String candidate=prefix+" "+names.random(male,random);if(!used.contains(candidate))return candidate;} }catch(SQLException ignored){} return prefix+" "+names.random(male,random)+" "+Integer.toUnsignedString(random.nextInt(),36); }
     private void initialize(Npc npc, ServiceNpc endpoint) {
         plugin.executeDelayed(.1f, () -> configure(npc, endpoint));

@@ -1,5 +1,6 @@
 # PLANS.md
 
+- [ ] Verify the localized order log and header alignment in game. Change currency during an open order and confirm the original job and refund retain their code.
 - [x] [Optional Service NPC layer for OZ Map](docs/archive/2026-12-21-map-services.md). Accepted on Development.
 - [ ] Validate the next-300926 change on Development with a controlled player check.
 - [ ] Wire the existing Service NPC Discord channel and thread settings to a defined notification event when that event is specified.

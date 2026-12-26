@@ -35,12 +35,21 @@ public final class ServiceJobService {
         return ServiceInventoryTransfer.repairCandidates(player);
     }
     public List<ServiceInventoryTransfer.Candidate> augmentCandidates(Player player) { return ServiceInventoryTransfer.augmentCandidates(player).stream().filter(item -> augmentation.nextTier(item.modifier()) != null).toList(); }
-    public String currency() { return new WalletBridge(plugin).defaultCurrencyIdentifier(); }
-    public AugmentQuote augmentQuote(ServiceInventoryTransfer.Candidate item) {
+    String currency(ServiceNpc endpoint) {
+        try {
+            ServiceNpc current = repository.find(endpoint.npcId()).orElse(null);
+            if (current == null || !current.accountId().equals(endpoint.accountId())) return null;
+            return new WalletBridge(plugin).resolveCurrency(current.currency());
+        } catch (SQLException ex) {
+            ServiceNpcPlugin.logger().error("Cannot load service currency: " + ex.getMessage());
+            return null;
+        }
+    }
+    public AugmentQuote augmentQuote(ServiceInventoryTransfer.Candidate item, String currency) {
         if (item == null) return null;
         AugmentationCatalog.Tier tier = augmentation.nextTier(item.modifier());
         if (tier == null || !tier.enabled()) return null;
-        return new AugmentQuote(item, tier, tier.modifiers().get(random.nextInt(tier.modifiers().size())), Math.addExact(System.currentTimeMillis(), tier.minutes() * 60_000L));
+        return new AugmentQuote(item, tier, tier.modifiers().get(random.nextInt(tier.modifiers().size())), Math.addExact(System.currentTimeMillis(), tier.minutes() * 60_000L), currency);
     }
     public List<ServiceJob> jobsFor(Player player, ServiceNpc endpoint) {
         if (player == null || endpoint == null) return List.of();
@@ -48,7 +57,7 @@ public final class ServiceJobService {
         catch (SQLException exception) { ServiceNpcPlugin.logger().error("Cannot load service jobs: " + exception.getMessage()); return List.of(); }
     }
 
-    public RestorerQuote quote(ServiceInventoryTransfer.Candidate item) {
+    public RestorerQuote quote(ServiceInventoryTransfer.Candidate item, String currency) {
         if (item == null) return null;
         long missing = item.missingDurability();
         long material = Math.max(0L, Math.round(missing * settings.longValue("restorerMaterialCostPercent", 25L, 0L, 10_000L) / 100.0d));
@@ -59,15 +68,15 @@ public final class ServiceJobService {
         double repairShare = Math.min(1d, missing / (double) Math.max(1, item.maxDurability() - 1));
         long durationMillis = Math.round(configuredHours * 3_600_000d * repairShare);
         long completion = Math.addExact(System.currentTimeMillis(), durationMillis);
-        return new RestorerQuote(item, cost, completion);
+        return new RestorerQuote(item, cost, completion, currency);
     }
 
     public boolean submitRestorer(Player player, ServiceNpc endpoint, RestorerQuote quote) {
         if (player == null || endpoint == null || quote == null || endpoint.type() != ServiceType.RESTORER) return false;
         if (!new MailBridge(plugin).canReceiveMail(player.getDbID())) { message(player, "tc.service.job.mail.unavailable"); return false; }
         WalletBridge wallet = new WalletBridge(plugin);
-        String currency = wallet.defaultCurrencyIdentifier();
-        if (!wallet.isAvailable() || !wallet.hasSystemAccountApi() || currency.isBlank()) { message(player, "tc.service.wallet.unavailable"); return false; }
+        String currency = currency(endpoint);
+        if (!wallet.isAvailable() || !wallet.hasSystemAccountApi() || currency == null || !currency.equals(quote.currency())) { message(player, "tc.service.wallet.unavailable"); return false; }
         String id = UUID.randomUUID().toString();
         String correlation = "service-npc-job-" + id;
         ServiceInventoryTransfer.Candidate item = quote.item();
@@ -86,7 +95,7 @@ public final class ServiceJobService {
                 return false;
             }
             repository.updateJobStatus(id, "OPEN");
-            message(player, "tc.service.job.accepted", "PH_COST", Long.toString(quote.cost()), "PH_MINUTES",
+            message(player, "tc.service.job.accepted", "PH_COST", quote.cost() + " " + currency, "PH_MINUTES",
                     Long.toString(durationMinutes(quote.completedAt())));
             return true;
         } catch (SQLException | ArithmeticException exception) {
@@ -101,8 +110,8 @@ public final class ServiceJobService {
         List<ServiceInventoryTransfer.PlannedRemoval> plan = ServiceInventoryTransfer.planAugment(
                 player, quote.item(), quote.tier().materials());
         if (plan.isEmpty()) { message(player, "tc.service.job.materials.missing"); return false; }
-        WalletBridge wallet = new WalletBridge(plugin); String currency = wallet.defaultCurrencyIdentifier();
-        if (!wallet.isAvailable() || !wallet.hasSystemAccountApi() || currency.isBlank()) { message(player, "tc.service.wallet.unavailable"); return false; }
+        WalletBridge wallet = new WalletBridge(plugin); String currency = currency(endpoint);
+        if (!wallet.isAvailable() || !wallet.hasSystemAccountApi() || currency == null || !currency.equals(quote.currency())) { message(player, "tc.service.wallet.unavailable"); return false; }
         String id=UUID.randomUUID().toString(), correlation="service-npc-job-"+id; ServiceInventoryTransfer.Candidate item=quote.item();
         ServiceJob job=new ServiceJob(id,endpoint.npcId(),player.getDbID(),player.getName(),ServiceType.AUGMENTER,System.currentTimeMillis(),quote.completedAt(),"PREPARING",player.getLanguage(),item.itemName(),item.variant(),item.durability(),item.status(),item.modifier(),quote.targetModifier(),item.color(),quote.tier().serviceFee(),currency,correlation);
         try {
@@ -122,7 +131,7 @@ public final class ServiceJobService {
                         ? "tc.service.job.payment.failed" : "tc.service.job.reconcile");
                 return false;
             }
-            message(player,"tc.service.job.accepted","PH_COST",Long.toString(quote.tier().serviceFee()),"PH_MINUTES",Long.toString(durationMinutes(quote.completedAt()))); return true;
+            message(player,"tc.service.job.accepted","PH_COST",quote.tier().serviceFee() + " " + currency,"PH_MINUTES",Long.toString(durationMinutes(quote.completedAt()))); return true;
         } catch (SQLException | RuntimeException exception) {
             ServiceNpcPlugin.logger().error("Augmenter job " + id + " needs review: " + exception.getMessage());
             message(player, "tc.service.job.reconcile");
@@ -191,6 +200,6 @@ public final class ServiceJobService {
         for (int i = 0; i + 1 < replacements.length; i += 2) value = value.replace(replacements[i], replacements[i + 1]);
         player.sendTextMessage(value);
     }
-    public record RestorerQuote(ServiceInventoryTransfer.Candidate item, long cost, long completedAt) { }
-    public record AugmentQuote(ServiceInventoryTransfer.Candidate item, AugmentationCatalog.Tier tier, String targetModifier, long completedAt) { }
+    public record RestorerQuote(ServiceInventoryTransfer.Candidate item, long cost, long completedAt, String currency) { }
+    public record AugmentQuote(ServiceInventoryTransfer.Candidate item, AugmentationCatalog.Tier tier, String targetModifier, long completedAt, String currency) { }
 }

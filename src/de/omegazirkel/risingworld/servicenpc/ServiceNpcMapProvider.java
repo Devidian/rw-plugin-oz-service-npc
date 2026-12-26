@@ -42,16 +42,16 @@ public final class ServiceNpcMapProvider implements Provider {
             var position = npc.getPosition();
             if (position == null || !inside(view, position.x, position.z)) continue;
             String text = tooltip(endpoint, manager.factionName(endpoint), manager.canManage(viewer, endpoint),
-                    label, this::balance);
+                    label, account -> balance(account, endpoint.currency()));
             result.add(new Element("service-" + endpoint.npcId(), new Point(position.x, position.z),
                     0xC68AFFFF, null, text, false));
         }
         return result;
     }
 
-    private String balance(String account) {
+    private String balance(String account, String assignment) {
         if (account == null || account.isBlank()) return null;
-        String currency = wallet.defaultCurrencyIdentifier();
+        String currency = wallet.resolveCurrency(assignment);
         if (currency == null || currency.isBlank()) return null;
         return wallet.systemAccountBalances(account).stream()
                 .filter(b -> currency.equalsIgnoreCase(b.currencyIdentifier()))

@@ -1,6 +1,6 @@
 # OZ Service NPC
 
-Requires Rising World 0.9.4.5 and OZ Tools 0.42.0. Service NPC positions retain greater precision far from the world origin, including after restarts and when teleporting to an NPC.
+Requires Rising World 0.9.4.5 and OZ Tools 0.45.0. Service NPC positions retain greater precision far from the world origin, including after restarts and when teleporting to an NPC.
 
 **Build baseline:** JDK 25 (`--release 25`) and the bundled Rising World PluginAPI 0.9.4.5 JAR.
 
@@ -107,4 +107,8 @@ Augmenter intake journals per-slot custody, payment and refund progress. Ambiguo
 
 ## Optional OZ Map integration
 
-Enable Service NPCs (service-npc:services) to locate Restorers and Augmenters. The layer includes unexplored terrain unless the map administrator restricts it. Hover for name, role and owner. Only viewers who can manage the NPC see the available Wallet balance in the default currency. Faction NPCs share their faction account. Services still require visiting the NPC.
+Enable Service NPCs (service-npc:services) to locate Restorers and Augmenters. The layer includes unexplored terrain unless the map administrator restricts it. Hover for name, role and owner. Only viewers who can manage the NPC see the available Wallet balance in the NPC’s effective currency. Faction NPCs share their faction account. Services still require visiting the NPC.
+
+## Currency selection
+
+Administrators can select a currency in each NPC's Settings. An empty assignment follows Wallet's current default. A quote expires if its effective currency changes before confirmation. Accepted orders keep their stored code and refunds use the original transfer correlation. Install updated OZ Tools and Wallet before Service NPC.

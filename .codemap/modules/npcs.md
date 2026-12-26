@@ -7,7 +7,7 @@ Manage service NPCs, faction access, configuration and interaction.
 
 ## Source and tests
 
-- [`ServiceNpcManager`](../../src/de/omegazirkel/risingworld/servicenpc/ServiceNpcManager.java) — NPC management and faction permissions.
+- [`ServiceNpcManager`](../../src/de/omegazirkel/risingworld/servicenpc/ServiceNpcManager.java) — NPC management, faction permissions and administrator-only currency assignments.
 - [`ServiceNpcRuntime`](../../src/de/omegazirkel/risingworld/servicenpc/ServiceNpcRuntime.java) — lifecycle wiring.
 - [`ServiceNpcEventHandler`](../../src/de/omegazirkel/risingworld/servicenpc/ServiceNpcEventHandler.java) — command and NPC event handling.
 - [`ServiceNpcOverlay`](../../src/de/omegazirkel/risingworld/servicenpc/ServiceNpcOverlay.java) — service UI.
@@ -16,4 +16,5 @@ Manage service NPCs, faction access, configuration and interaction.
 
 ## Dependencies
 
+- `rw-plugin-oz-wallet/ledger` — administrator currency selector via Tools WalletBridge. [Integration source](../../src/de/omegazirkel/risingworld/servicenpc/ServiceNpcOverlay.java)
 - `rw-plugin-oz-player-factions/factions` — optional faction membership and permissions via Tools FactionBridge. The service dialog resolves the current faction name through the Player Factions facade. [Integration source](../../src/de/omegazirkel/risingworld/servicenpc/ServiceNpcManager.java)

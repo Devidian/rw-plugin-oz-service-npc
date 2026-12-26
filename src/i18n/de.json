@@ -69,6 +69,8 @@
       "restorerservicefee": {"label":"Servicegebühr","desc":"Pauschale Wallet-Gebühr je Reparatur."}
     },
     "service": {
+      "table": {"item":"Gegenstand","price":"Preis","status":"Status","time":"Zeit","action":"Aktion"},
+      "currency": {"default":"Standardwährung","change":"Währung ändern"},
       "event": {"restoration": {"completed": "Der Restaurierungsauftrag wurde abgeschlossen und per Post zugestellt."}, "augmentation": {"completed": "Der Verbesserungsauftrag wurde abgeschlossen und per Post zugestellt."}},
       "admin": {"required":"Administratorrechte erforderlich.","notfound":"Service-NPC nicht gefunden.","invalid":"Ungültige Service-NPC-Aktion.","moved":"Position des Service-NPC aktualisiert.","renamed":"Service-NPC umbenannt.","jobs":{"open":"Der NPC hat noch offene Aufträge und kann nicht aufgelöst werden."},"settlement":{"failed":"Das NPC-Konto konnte nicht abgerechnet werden; es wurden keine Daten entfernt."},"dissolved":"Service-NPC PH_NAME aufgelöst."},
       "create": {"failed":"Service-NPC konnte nicht erstellt werden.","success":"Service-NPC PH_NAME erstellt."},

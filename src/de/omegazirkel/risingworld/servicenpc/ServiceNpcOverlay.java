@@ -80,8 +80,32 @@ public final class ServiceNpcOverlay extends BasePluginOverlayWithTabs {
         AdvancedButton move=AdvancedButtonFactory.defaultButton(t().get("tc.service.ui.settings.move",uiPlayer),ignored->{manager.move(uiPlayer,endpoint.npcId());rebuild();});move.setPivot(Pivot.UpperLeft);move.setPosition(18,112,false);move.setSize(180,32,false);body.addChild(move);
         AdvancedButton outfit=AdvancedButtonFactory.defaultButton(t().get("tc.service.ui.settings.random_outfit",uiPlayer),ignored->{manager.randomOutfit(uiPlayer,endpoint.npcId());rebuild();});outfit.setPivot(Pivot.UpperLeft);outfit.setPosition(212,112,false);outfit.setSize(180,32,false);body.addChild(outfit);
         AdvancedButton copy=AdvancedButtonFactory.defaultButton(t().get("tc.service.ui.settings.copy_clothing",uiPlayer),ignored->{manager.copyClothing(uiPlayer,endpoint.npcId());rebuild();});copy.setPivot(Pivot.UpperLeft);copy.setPosition(408,112,false);copy.setSize(180,32,false);body.addChild(copy);
+        if (uiPlayer.isAdmin()) {
+            ServiceNpc current = manager.current(endpoint.npcId());
+            if (current != null) {
+                String code = current.currency();
+                String label = code.isBlank() ? t().get("tc.service.currency.default", uiPlayer) : code;
+                AdvancedButton currency = AdvancedButtonFactory.defaultButton(
+                        t().get("tc.service.currency.change", uiPlayer) + " · " + label, ignored -> selectCurrency(code));
+                currency.setPivot(Pivot.UpperLeft);
+                currency.setPosition(212, 170, false);
+                currency.setSize(376, 32, false);
+                body.addChild(currency);
+            }
+        }
         AdvancedButton dissolve=AdvancedButtonFactory.danger(t().get("tc.service.ui.settings.dissolve",uiPlayer),ignored->confirmDissolve());dissolve.setPivot(Pivot.UpperLeft);dissolve.setPosition(18,170,false);dissolve.setSize(180,32,false);body.addChild(dissolve);
     }
+    private void selectCurrency(String current) {
+        if (!uiPlayer.isAdmin()) return;
+        var wallet = new de.omegazirkel.risingworld.tools.bridge.WalletBridge(plugin);
+        boolean opened = wallet.selectCurrency(uiPlayer, current, true, code -> {
+            if (!manager.setCurrency(uiPlayer, endpoint.npcId(), code))
+                uiPlayer.sendTextMessage(t().get("tc.service.wallet.unavailable", uiPlayer));
+            rebuild();
+        }, () -> {});
+        if (!opened) uiPlayer.sendTextMessage(t().get("tc.service.wallet.unavailable", uiPlayer));
+    }
+
     private void confirmDissolve() {
         if (!manager.canManage(uiPlayer, endpoint)) return;
         String title = t().get("tc.service.ui.settings.dissolve.confirm.title", uiPlayer);
@@ -120,33 +144,50 @@ public final class ServiceNpcOverlay extends BasePluginOverlayWithTabs {
     private void setupServiceCards(java.util.List<ServiceInventoryTransfer.Candidate> values, boolean augmenter) {
         UILabel intro=new UILabel(t().get("tc.service.ui.service."+(augmenter?"augmenter":"restorer"),uiPlayer));intro.setPivot(Pivot.UpperLeft);intro.setPosition(22,16,false);intro.setSize(760,44,false);intro.setFontSize(13);intro.setTextWrap(true);body.addChild(intro);
         if(values.isEmpty()){UILabel empty=new UILabel(t().get(augmenter?"tc.service.job.no.augmentable":"tc.service.job.no.damaged",uiPlayer));empty.setPivot(Pivot.UpperLeft);empty.setPosition(22,80,false);empty.setSize(720,30,false);empty.setFontSize(15);body.addChild(empty);return;}
+        String currency = jobs.currency(endpoint);
+        if (currency == null) {
+            UILabel unavailable = new UILabel(t().get("tc.service.wallet.unavailable", uiPlayer));
+            unavailable.setPosition(22, 80, false);
+            unavailable.setSize(720, 30, false);
+            body.addChild(unavailable);
+            return;
+        }
         UIScrollView scroll=new UIScrollView(ScrollViewMode.Vertical);scroll.setPivot(Pivot.UpperLeft);scroll.setPosition(0,62,false);scroll.style.width.set(100,Unit.Percent);scroll.style.height.set(370,Unit.Pixel);body.addChild(scroll);
         OZUIElement wrapper=new OZUIElement();wrapper.setPivot(Pivot.UpperLeft);wrapper.style.width.set(100,Unit.Percent);wrapper.style.height.set(100,Unit.Percent);wrapper.style.display.set(DisplayStyle.Flex);wrapper.style.flexDirection.set(FlexDirection.Row);wrapper.style.flexWrap.set(Wrap.Wrap);wrapper.style.alignContent.set(Align.FlexStart);
         for(ServiceInventoryTransfer.Candidate item:values){OZUIElement card=new OZUIElement();card.setPivot(Pivot.UpperLeft);card.style.width.set(31,Unit.Percent);card.style.height.set(92,Unit.Pixel);card.style.marginLeft.set(5);card.style.marginRight.set(5);card.style.marginTop.set(5);card.style.marginBottom.set(5);card.setBackgroundColor(.10f,.09f,.08f,.92f);card.setHoverBackgroundColor(0x2A2419DD);card.setBorder(1);card.setBorderColor(.95f,.75f,.25f,.42f);
             UILabel name=new UILabel(item.displayName());name.setPivot(Pivot.UpperLeft);name.setPosition(10,8,false);name.setSize(43,28,true);name.setFontSize(14);name.setTextWrap(true);card.addChild(name);card.addChild(cardIcon(itemIcon(item),54,42,72));
             String detail; AdvancedButton choose;
-            if(augmenter){ServiceJobService.AugmentQuote quote=jobs.augmentQuote(item);if(quote==null)continue;detail=localizedModifier(item.modifier())+" → "+localizedModifier(quote.targetModifier())+"\n"+quote.tier().serviceFee()+" "+jobs.currency()+" · "+quote.tier().minutes()+" min";choose=AdvancedButtonFactory.defaultButton(t().get("tc.service.job.accept",uiPlayer),ignored->confirmAugmenter(quote));}
-            else {ServiceJobService.RestorerQuote quote=jobs.quote(item);detail=item.durability()+"/"+item.maxDurability()+" · "+quote.cost()+" "+jobs.currency()+" · "+ServiceJobService.durationMinutes(quote.completedAt())+" min";choose=AdvancedButtonFactory.defaultButton(t().get("tc.service.job.accept",uiPlayer),ignored->confirmRestorer(quote));}
+            if(augmenter){ServiceJobService.AugmentQuote quote=jobs.augmentQuote(item, currency);if(quote==null)continue;detail=localizedModifier(item.modifier())+" → "+localizedModifier(quote.targetModifier())+"\n"+quote.tier().serviceFee()+" "+quote.currency()+" · "+quote.tier().minutes()+" min";choose=AdvancedButtonFactory.defaultButton(t().get("tc.service.job.accept",uiPlayer),ignored->confirmAugmenter(quote));}
+            else {ServiceJobService.RestorerQuote quote=jobs.quote(item, currency);detail=item.durability()+"/"+item.maxDurability()+" · "+quote.cost()+" "+quote.currency()+" · "+ServiceJobService.durationMinutes(quote.completedAt())+" min";choose=AdvancedButtonFactory.defaultButton(t().get("tc.service.job.accept",uiPlayer),ignored->confirmRestorer(quote));}
             UILabel info=new UILabel(detail);info.setPivot(Pivot.UpperLeft);info.setPosition(10,40,false);info.setSize(43,42,true);info.setFontSize(12);info.setTextWrap(true);card.addChild(info);choose.setPivot(Pivot.UpperRight);choose.setPosition(98,65,true);choose.setSize(126,24,false);card.addChild(choose);wrapper.addChild(card);}
         scroll.addChild(wrapper);
     }
     private void confirmRestorer(ServiceJobService.RestorerQuote quote) {
         OZUIElement dialog = new OZUIElement(); dialog.setPivot(Pivot.MiddleCenter); dialog.setPosition(50, 50, true); dialog.setSize(460, 205, false); dialog.setBackgroundColor(0,0,0,.94f); dialog.setBorder(1); dialog.setBorderColor(.85f,.65f,.2f,.8f); addChild(dialog);
-        UILabel text = new UILabel(t().get("tc.service.job.confirm", uiPlayer).replace("PH_ITEM", quote.item().displayName()).replace("PH_COST", quote.cost()+" "+jobs.currency()).replace("PH_MINUTES", Long.toString(ServiceJobService.durationMinutes(quote.completedAt())))); text.setPivot(Pivot.UpperLeft); text.setPosition(20,22,false); text.setSize(420,96,false); text.setFontSize(15); text.setTextWrap(true); dialog.addChild(text);
+        UILabel text = new UILabel(t().get("tc.service.job.confirm", uiPlayer).replace("PH_ITEM", quote.item().displayName()).replace("PH_COST", quote.cost()+" "+quote.currency()).replace("PH_MINUTES", Long.toString(ServiceJobService.durationMinutes(quote.completedAt())))); text.setPivot(Pivot.UpperLeft); text.setPosition(20,22,false); text.setSize(420,96,false); text.setFontSize(15); text.setTextWrap(true); dialog.addChild(text);
         AdvancedButton cancel=AdvancedButtonFactory.cancel(t().get("tc.service.job.cancel",uiPlayer), ignored -> removeChild(dialog));cancel.setPivot(Pivot.UpperLeft);cancel.setPosition(20,155,false);cancel.setSize(150,32,false);dialog.addChild(cancel);
-        AdvancedButton accept=AdvancedButtonFactory.ok(t().get("tc.service.job.accept",uiPlayer), ignored -> { removeChild(dialog); if(jobs.submitRestorer(uiPlayer,endpoint,quote)) rebuild(); });accept.setPivot(Pivot.UpperRight);accept.setPosition(440,155,false);accept.setSize(150,32,false);dialog.addChild(accept);
+        AdvancedButton accept=AdvancedButtonFactory.ok(t().get("tc.service.job.accept",uiPlayer), ignored -> { removeChild(dialog); jobs.submitRestorer(uiPlayer,endpoint,quote); rebuild(); });accept.setPivot(Pivot.UpperRight);accept.setPosition(440,155,false);accept.setSize(150,32,false);dialog.addChild(accept);
     }
     private void confirmAugmenter(ServiceJobService.AugmentQuote quote) {
         OZUIElement dialog=new OZUIElement();dialog.setPivot(Pivot.MiddleCenter);dialog.setPosition(50,50,true);dialog.setSize(460,205,false);dialog.setBackgroundColor(0,0,0,.94f);dialog.setBorder(1);dialog.setBorderColor(.85f,.65f,.2f,.8f);addChild(dialog);
-        String value=t().get("tc.service.job.confirm",uiPlayer).replace("PH_ITEM",quote.item().displayName()+" ("+localizedModifier(quote.item().modifier())+" → "+localizedModifier(quote.targetModifier())+")").replace("PH_COST",quote.tier().serviceFee()+" "+jobs.currency()).replace("PH_MINUTES",Long.toString(quote.tier().minutes()))+"\n"+materials(quote.tier().materials());
+        String value=t().get("tc.service.job.confirm",uiPlayer).replace("PH_ITEM",quote.item().displayName()+" ("+localizedModifier(quote.item().modifier())+" → "+localizedModifier(quote.targetModifier())+")").replace("PH_COST",quote.tier().serviceFee()+" "+quote.currency()).replace("PH_MINUTES",Long.toString(quote.tier().minutes()))+"\n"+materials(quote.tier().materials());
         UILabel text=new UILabel(value);text.setPivot(Pivot.UpperLeft);text.setPosition(20,22,false);text.setSize(420,112,false);text.setFontSize(15);text.setTextWrap(true);dialog.addChild(text);
         AdvancedButton cancel=AdvancedButtonFactory.cancel(t().get("tc.service.job.cancel",uiPlayer),ignored->removeChild(dialog));cancel.setPivot(Pivot.UpperLeft);cancel.setPosition(20,155,false);cancel.setSize(150,32,false);dialog.addChild(cancel);
-        AdvancedButton accept=AdvancedButtonFactory.ok(t().get("tc.service.job.accept",uiPlayer),ignored->{removeChild(dialog);if(jobs.submitAugmenter(uiPlayer,endpoint,quote))rebuild();});accept.setPivot(Pivot.UpperRight);accept.setPosition(440,155,false);accept.setSize(150,32,false);dialog.addChild(accept);
+        AdvancedButton accept=AdvancedButtonFactory.ok(t().get("tc.service.job.accept",uiPlayer),ignored->{removeChild(dialog);jobs.submitAugmenter(uiPlayer,endpoint,quote);rebuild();});accept.setPivot(Pivot.UpperRight);accept.setPosition(440,155,false);accept.setSize(150,32,false);dialog.addChild(accept);
     }
     private void setupJobLog() {
         java.util.List<ServiceJob> values = jobs.jobsFor(uiPlayer, endpoint);
         if (values.isEmpty()) { UILabel empty = new UILabel(t().get("tc.service.ui.jobs.empty", uiPlayer)); empty.setPivot(Pivot.UpperLeft); empty.setPosition(22,20,false); empty.setSize(740,32,false); empty.setFontSize(15); body.addChild(empty); return; }
-        TableScrollView table=new TableScrollView(uiPlayer.isAdmin()?Arrays.asList("Item","Preis","Status","Zeit","Aktion"):Arrays.asList("Item","Preis","Status","Zeit"),uiPlayer.isAdmin()?Arrays.asList(30f,16f,18f,18f,18f):Arrays.asList(34f,20f,22f,24f));table.setPosition(0,16,false);table.style.width.set(100,Unit.Percent);table.setScrollBodyHeight(245);body.addChild(table);
+        var headers = new java.util.ArrayList<>(Arrays.asList(
+                t().get("tc.service.table.item", uiPlayer), t().get("tc.service.table.price", uiPlayer),
+                t().get("tc.service.table.status", uiPlayer), t().get("tc.service.table.time", uiPlayer)));
+        if (uiPlayer.isAdmin()) headers.add(t().get("tc.service.table.action", uiPlayer));
+        TableScrollView table = new TableScrollView(headers, uiPlayer.isAdmin()
+                ? Arrays.asList(30f, 16f, 18f, 18f, 18f) : Arrays.asList(34f, 20f, 22f, 24f));
+        table.setPosition(0, 0, false);
+        table.setFlushHeader();
+        table.setScrollBodyHeight(245);
+        body.addChild(table);
         for (int index = 0; index < values.size(); index++) {
             ServiceJob job = values.get(index);
             String status = t().get("tc.service.job.status." + job.status().toLowerCase(), uiPlayer);

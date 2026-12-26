@@ -31,6 +31,25 @@ public class ServiceJobCustodyTest {
         }
     }
 
+    @Test
+    public void changingNpcCurrencyPreservesOpenJobAfterReopening() throws Exception {
+        try (var connection = DriverManager.getConnection("jdbc:sqlite::memory:")) {
+            var repository = new ServiceNpcRepository(connection);
+            repository.initialize();
+            var npc = new ServiceNpc(1, ServiceType.AUGMENTER, "Smith", true,
+                    0, 0, 0, 0, 0, 0, 1, "account", "");
+            repository.save(npc);
+            assertEquals("", repository.find(1).orElseThrow().currency());
+            repository.saveJob(job("OPEN"));
+            assertTrue(repository.setCurrency(1, "OZGC"));
+            var reopened = new ServiceNpcRepository(connection);
+            reopened.initialize();
+            assertEquals("OZGC", reopened.find(1).orElseThrow().currency());
+            assertEquals("coins", reopened.job("job").orElseThrow().currency());
+            assertFalse(reopened.setCurrency(99, "OZSC"));
+        }
+    }
+
     private static ServiceJob job(String status) {
         return new ServiceJob("job", 1, 2, "player", ServiceType.AUGMENTER, 0, 0, status, "en",
                 "axe", 0, 10, (short) 0, "", "", 0, 3, "coins", "correlation");

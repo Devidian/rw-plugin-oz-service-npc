@@ -8,7 +8,7 @@
 
     <groupId>com.github.devidian</groupId>
     <artifactId>rw-plugin-oz-service-npc</artifactId>
-    <version>0.8.0</version>
+    <version>0.9.0</version>
 
     <name>OZServiceNPC</name>
     <description>Persistent Restorer and Augmenter service NPCs</description>
@@ -40,7 +40,7 @@
         <dependency>
             <groupId>com.github.devidian</groupId>
             <artifactId>rw-plugin-oz-tools</artifactId>
-            <version>0.42.0</version>
+            <version>0.45.0</version>
             <scope>provided</scope>
         </dependency>
 
